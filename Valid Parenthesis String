@@ -1,0 +1,41 @@
+// Approach 1 : Recursion + Memoization
+
+class Solution {
+public:
+    bool solve(int idx, int open, int n, string& s, vector<vector<int>>& dp) {
+        if(idx == n) {
+            return open == 0; 
+        }
+        
+        if(dp[idx][open] != -1) {
+            return dp[idx][open];
+        }
+
+        bool isValid = false;
+        
+        if(s[idx] == '*') {
+            isValid |= solve(idx + 1, open + 1, n, s, dp);
+            isValid |= solve(idx + 1, open, n, s, dp);
+
+            if(open > 0) {
+                isValid |= solve(idx + 1, open - 1, n, s, dp);
+            }
+        }
+        else if(s[idx] == '(') {
+            isValid |= solve(idx + 1, open + 1, n, s, dp);
+        }
+        else if(open > 0) {
+            isValid |= solve(idx + 1, open - 1, n, s, dp);
+        }
+
+        return dp[idx][open] = isValid;
+    }
+
+    bool checkValidString(string s) {
+        int n = s.length();
+
+        vector<vector<int>> dp(n + 1, vector<int>(n + 1, -1));
+
+        return solve(0, 0, n, s, dp);
+    }
+};
