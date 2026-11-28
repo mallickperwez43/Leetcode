@@ -39,3 +39,41 @@ public:
         return solve(0, 0, n, s, dp);
     }
 };
+
+
+// Approach 2 : Bottom Up
+
+class Solution {
+public:
+    bool checkValidString(string s) {
+        int n = s.length();
+
+        vector<vector<bool>> dp(n + 1, vector<bool>(n + 1, false));
+        dp[n][0] = true; // base case
+
+        for(int idx = n - 1; idx >= 0; idx--) {
+            for(int open = 0; open <= n; open++) {
+                bool isValid = false;
+        
+                if(s[idx] == '*') {
+                    isValid |= dp[idx + 1][open + 1]; // solve(idx + 1, open + 1, n, s, dp);
+                    isValid |= dp[idx + 1][open]; // solve(idx + 1, open, n, s, dp);
+
+                    if(open > 0) {
+                        isValid |= dp[idx + 1][open - 1]; // solve(idx + 1, open - 1, n, s, dp);
+                    }
+                }
+                else if(s[idx] == '(') {
+                    isValid |= dp[idx + 1][open + 1]; // solve(idx + 1, open + 1, n, s, dp);
+                }
+                else if(open > 0) {
+                    isValid |= dp[idx + 1][open - 1]; // solve(idx + 1, open - 1, n, s, dp);
+                }
+
+                dp[idx][open] = isValid;
+            }
+        }
+
+        return dp[0][0]; // solve(0, 0, n, s, dp);
+    }
+};
