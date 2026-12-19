@@ -1,0 +1,52 @@
+class Solution {
+public:
+    int m, n;
+
+    vector<vector<int>> directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+    bool dfs(int i, int j, vector<vector<int>>& grid) {
+
+        if(i < 0 || i >= m || j < 0 || j >= n)
+            return false;
+        
+        if(grid[i][j] == 1) { // water
+            return true;
+        }
+
+        grid[i][j] = 1; // marked visited
+
+        bool isClosed = true;
+
+        for(auto& dir : directions) {
+            int i_ = i + dir[0];
+            int j_ = j + dir[1];
+
+            if(dfs(i_, j_, grid) == false) {
+                isClosed = false;
+            }
+        }
+
+        return isClosed;
+    }
+
+    int closedIsland(vector<vector<int>>& grid) {
+        m = grid.size();
+        n = grid[0].size();
+
+        int count = 0;
+
+        for(int i = 0; i < m; i++) {
+            for(int j = 0; j < n; j++) {
+
+                if(grid[i][j] == 0) { // land
+                    if(dfs(i, j, grid)) {
+                        count++;
+                    }
+                }
+
+            }
+        }    
+
+        return count;
+    }
+};
