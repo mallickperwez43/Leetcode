@@ -1,0 +1,46 @@
+class Solution {
+public: 
+    int m, n;
+    typedef long long ll;
+    vector<vector<int>> directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+    ll dfs(int i, int j, vector<vector<int>>& grid) {
+        ll sum = grid[i][j];
+        grid[i][j] = 0; // mark visited
+
+        auto isSafe = [&](int x, int y) {
+            return (x >= 0 && x < m && y >= 0 && y < n && grid[x][y]);
+        };
+
+        for(auto& dir : directions) {
+            int i_ = i + dir[0];
+            int j_ = j + dir[1];
+
+            if(!isSafe(i_, j_)) 
+                continue;
+            
+            sum += dfs(i_, j_, grid);
+        }
+
+        return sum;
+    }
+
+    int countIslands(vector<vector<int>>& grid, int k) {
+        m = grid.size();
+        n = grid[0].size();
+
+        int count = 0;
+
+        for(int i = 0; i < m; i++) {
+            for(int j = 0; j < n; j++) {
+                if(grid[i][j] > 0) {
+                    ll sum = dfs(i, j, grid);
+                    if(sum % k == 0)
+                        count++;
+                }
+            }
+        }    
+
+        return count;
+    }
+};
