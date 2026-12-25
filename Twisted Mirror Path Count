@@ -1,0 +1,50 @@
+// Approach 1 :  Recursion + Memoization
+
+class Solution {
+public:
+    int M = 1e9 + 7;
+    int LEFT = 0; // Came to current cell from left cell (moving right)
+    int UP = 1; // Came to current cell from up cell (moving down)
+    int m;
+    int n;
+
+    // memoization = [i][j] = {-1, -1}
+    int solve(int i, int j, int cameFrom, vector<vector<int>>& grid, vector<vector<array<int, 2>>>& dp) {
+        if(i >= m || j >= n) {
+            return 0;
+        }
+
+        if(i == m - 1 && j == n - 1) {
+            return 1;
+        }
+
+        if(dp[i][j][cameFrom] != -1) {
+            return dp[i][j][cameFrom];
+        }
+
+        if(grid[i][j] == 1) { // mirror
+            if(cameFrom == LEFT) {
+                return dp[i][j][cameFrom] = solve(i + 1, j, UP, grid, dp) % M;
+            }
+            else {
+                return dp[i][j][cameFrom] = solve(i, j + 1, LEFT, grid, dp) % M;
+            }
+        }
+
+        // grid[i][j] == 0
+        int totalPathsCount = 0;
+        totalPathsCount = (totalPathsCount + solve(i, j + 1, LEFT, grid, dp)) % M;
+        totalPathsCount = (totalPathsCount + solve(i + 1, j, UP, grid, dp)) % M;
+
+        return dp[i][j][cameFrom] = totalPathsCount;
+    }
+
+    int uniquePaths(vector<vector<int>>& grid) {
+        m = grid.size();
+        n = grid[0].size();
+
+        vector<vector<array<int, 2>>> dp(m + 1, vector<array<int, 2>> (n, {-1, -1}));
+
+        return solve(0, 0, LEFT, grid, dp);
+    }
+};
