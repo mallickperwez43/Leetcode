@@ -48,3 +48,58 @@ public:
         return solve(0, 0, LEFT, grid, dp);
     }
 };
+
+
+// Approach 2 : Bottom Up
+
+class Solution {
+public:
+    int M = 1e9 + 7;
+    int LEFT = 0; // Came to current cell from left cell (moving right)
+    int UP = 1; // Came to current cell from up cell (moving down)
+    int m;
+    int n;
+
+    int uniquePaths(vector<vector<int>>& grid) {
+        m = grid.size();
+        n = grid[0].size();
+
+        vector<vector<array<int, 2>>> dp(m + 1, vector<array<int, 2>> (n, {0, 0}));
+
+        dp[0][0][LEFT] = 1; // Only way to reach here
+
+        // prefill 0th row
+        for(int j = 1; j < n; j++) {
+            dp[0][j][LEFT] = 1;
+            if(grid[0][j] == 1)
+                break; // cant visit right anymore
+        }
+
+        // prefill 0th col
+        for(int i = 1; i < m; i++) {
+            dp[i][0][UP] = 1;
+            if(grid[i][0] == 1) 
+                break; // cant visit down anymore
+        }
+
+        // fill the rest
+        for(int i = 1; i < m; i++) {
+            for(int j = 1; j < n; j++) {
+
+                // left entry
+                if(grid[i][j - 1] == 1) 
+                    dp[i][j][LEFT] = (dp[i][j - 1][UP]) % M; // mirror 
+                else 
+                    dp[i][j][LEFT] = (dp[i][j - 1][LEFT] + dp[i][j - 1][UP]) % M;
+
+                // up entry
+                if(grid[i - 1][j] == 1) 
+                    dp[i][j][UP] = (dp[i - 1][j][LEFT]) % M; // mirror
+                else
+                    dp[i][j][UP] = (dp[i - 1][j][LEFT] + dp[i - 1][j][UP]) % M;
+            }
+        }
+
+        return (dp[m - 1][n - 1][LEFT] + dp[m - 1][n - 1][UP]) % M;
+    }   
+};
