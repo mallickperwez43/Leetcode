@@ -1,0 +1,20 @@
+class Solution {
+public:
+    int minMoves(vector<int>& nums) {
+        int n = nums.size();
+
+        // int sum = accumulate(nums.begin(), nums.end(), 0);
+
+        // int minEl = *min_element(nums.begin(), nums.end());
+
+        int sum   = 0;
+        int minEl = INT_MAX;
+
+        for(int& num : nums) {
+            sum += num;
+            minEl = min(minEl, num);
+        }
+
+        return (sum - (n * minEl));   
+    }
+};
