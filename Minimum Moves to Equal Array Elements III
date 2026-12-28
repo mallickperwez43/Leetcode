@@ -1,0 +1,15 @@
+class Solution {
+public:
+    int minMoves(vector<int>& nums) {
+        int n = nums.size();
+        int maxEl = INT_MIN;
+        int sum = 0;
+
+        for(int& num : nums) {
+            sum += num;
+            maxEl = max(maxEl, num);
+        }
+
+        return n * maxEl - sum;
+    }
+};
