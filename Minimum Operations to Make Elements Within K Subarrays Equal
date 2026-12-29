@@ -1,0 +1,108 @@
+class Solution {
+public:
+    int n, x, k;
+
+    typedef long long ll;
+    
+    ll minOpsSubarray[100001];
+    // minOpsSubarray[i] = min operations required to make all elements of subarray[i...i+x-1] as equal
+
+    ll dp[16][100001];
+
+    ll solve(int count, int i) {
+        if(count == k)
+            return 0;
+        
+        int subArraysNeeded = k - count;
+        int elementsNeeded  = subArraysNeeded * x;
+        int lastIndex       = i + elementsNeeded - 1;
+
+        if(lastIndex >= n) {
+            return 1e16;
+        }
+
+        if(dp[count][i] != -1) {
+            return dp[count][i];
+        }
+
+        // Took ith index as start of a subarray
+        ll take = minOpsSubarray[i] + solve(count + 1, i + x);
+        
+        // Skip index i
+        ll skip = solve(count, i + 1);
+
+        return dp[count][i] = min(take, skip);
+    }
+
+    ll minOperations(vector<int>& nums, int x, int k) {
+        this -> n = nums.size();
+        this -> x = x;
+        this -> k = k;
+
+        memset(dp, -1, sizeof(dp));
+
+        multiset<int> left, right;
+        ll leftSum  = 0;
+        ll rightSum = 0;
+
+        int i = 0;
+        int j = 0;
+
+        while(j < n) {
+            // inserting into multisets
+            if(left.size() <= right.size()) {
+                left.insert(nums[j]);
+                leftSum += nums[j];
+            }
+            else {
+                right.insert(nums[j]);
+                rightSum += nums[j];
+            }
+
+            // balancing the multisets
+            if(!left.empty() && !right.empty()) {
+                int maxLeft  = *left.rbegin();
+                int minRight = *right.begin();
+
+                if(maxLeft > minRight) {
+                    // erase
+                    left.erase(left.find(maxLeft));
+                    right.erase(right.find(minRight));
+
+                    // insert
+                    left.insert(minRight);
+                    right.insert(maxLeft);
+
+                    // update sum
+                    leftSum  += minRight - maxLeft;
+                    rightSum += maxLeft - minRight;
+                }
+            }
+
+            // If we found the subarray of size x
+            if(j - i + 1 == x) {
+                ll median = *left.rbegin();
+                ll leftSize = left.size();
+                ll rightSize = right.size();
+
+                minOpsSubarray[i] = (leftSize * median - leftSum) + (rightSum - rightSize * median);
+
+                // check if nums[i] is in left or right
+                if(left.find(nums[i]) != left.end()) {
+                    left.erase(left.find(nums[i]));
+                    leftSum -= nums[i];
+                }
+                else {
+                    right.erase(right.find(nums[i]));
+                    rightSum -= nums[i];
+                }
+
+                i++;
+            }
+
+            j++;
+        }
+
+        return solve(0, 0);    
+    }
+};
