@@ -24,3 +24,34 @@ public:
 
 //T.C : O(m * n)
 //S.C : O(1)
+
+
+// Approach - 2 (Binary Search - lower_bound)
+
+class Solution {
+public:
+    int findTheDistanceValue(vector<int>& arr1, vector<int>& arr2, int d) {
+        sort(arr2.begin(), arr2.end());
+
+        int count = 0;
+
+        int n = arr2.size();
+
+        for(int i = 0; i < arr1.size(); i++) {
+            int j = lower_bound(arr2.begin(), arr2.end(), arr1[i]) - arr2.begin();
+
+            if(j == 0) { //all elements are greater or equal to arr1[i]
+                count += (arr2[0] - arr1[i]) > d;
+            } else if(j >= n) { //all elements are smaller than arr1[i]
+                count += (arr1[i] - arr2[n - 1]) > d;
+            } else {
+                count += (arr2[j] - arr1[i] > d) && (arr1[i] - arr2[j - 1] > d);
+            }
+        }
+
+        return count;
+    }
+};
+
+// T.C : O(mlogn)
+// S.C : O(1)
